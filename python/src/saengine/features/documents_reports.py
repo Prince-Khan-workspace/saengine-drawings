@@ -642,28 +642,23 @@ def utilization_summary(ctx: FeatureContext, values: dict) -> dict:
     """Summarize actual utilization records from a completed design report and sort governing ratios first."""
     if ctx.root is None:
         raise FeatureInputError("Open a project with completed design checks.")
-    from saengine.report.build import report_data
+    from saengine.features import design_results
 
-    data = report_data(ctx.root)
-    if data.get("problems"):
-        raise FeatureInputError(" ".join(data["problems"]))
-    design = data.get("design", {})
-    source = design.get("elements", design.get("members", [])) if isinstance(design, dict) else []
-    rows = []
-    for item in source if isinstance(source, list) else []:
-        ratio = item.get("utilisation", item.get("utilization", item.get("ratio")))
-        if isinstance(ratio, (int, float)) and (not values["failingOnly"] or ratio > 1):
-            rows.append(
-                {
-                    "memberId": item.get("id", item.get("member", "")),
-                    "kind": item.get("kind", ""),
-                    "utilisation": ratio,
-                    "status": "Fail" if ratio > 1 else "Pass",
-                }
-            )
+    rows = [
+        {
+            "memberId": m["member"],
+            "kind": m.get("kind", ""),
+            "utilisation": m["utilisation"],
+            "status": "Pass" if m["ok"] else "Fail",
+        }
+        for m in design_results.members(ctx)
+        if not (values["failingOnly"] and m["ok"])
+    ]
     rows.sort(key=lambda row: row["utilisation"], reverse=True)
     if not rows:
-        raise FeatureInputError("The saved design report contains no member utilization rows.")
+        return result(
+            summary={"reportedMemberCount": 0, "failingCount": 0}, notes=["No member fails."]
+        )
     rows = rows[: int(values["limit"])]
     return result(
         summary={
@@ -773,7 +768,7 @@ def model_views(ctx: FeatureContext, values: dict) -> dict:
         {
             "number": item.get("number", ""),
             "title": item.get("title", ""),
-            "path": item.get("path", ""),
+            "path": item.get("dxf", ""),
         }
         for item in output.get("sheets", [])
     ]
@@ -2746,7 +2741,7 @@ def link_database(ctx: FeatureContext, values: dict) -> dict:
             table(
                 "Database preview",
                 [(key, key) for key in (rows[0].keys() if rows else [])],
-                rows[:50],
+                rows,
             )
         ],
     )

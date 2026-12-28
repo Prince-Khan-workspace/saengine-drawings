@@ -23,14 +23,21 @@ from saengine.features.exports_common import (
 from saengine.features.studies_common import records
 
 
+def _write_nc(ctx: FeatureContext) -> dict:
+    from saengine.fabrication.export import FabricationError, export_nc
+
+    try:
+        return export_nc(ctx.root)
+    except FabricationError as error:
+        raise FeatureInputError(str(error)) from error
+
+
 @feature("exportsFabrication.ncFiles", "NC Files", part="bim", fields=[])
 def nc_files(ctx: FeatureContext, values: dict) -> dict:
     """Generate DSTV NC1 files for the project's fabricated structural steel parts."""
     if ctx.root is None:
         raise FeatureInputError("Open a project to generate steel NC files.")
-    from saengine.fabrication.export import export_nc
-
-    response = export_nc(ctx.root)
+    response = _write_nc(ctx)
     paths = [str(p) for p in response.get("files", [])]
     if not paths:
         raise FeatureInputError("The project did not produce any fabrication NC files.")
@@ -61,9 +68,7 @@ def dstv_export(ctx: FeatureContext, values: dict) -> dict:
     """Write the engine's DSTV NC1 part files and report their project-relative deliverable paths."""
     if ctx.root is None:
         raise FeatureInputError("Open a project to export DSTV part files.")
-    from saengine.fabrication.export import export_nc
-
-    response = export_nc(ctx.root)
+    response = _write_nc(ctx)
     files = [__import__("pathlib").Path(name) for name in response.get("files", [])]
     if not files:
         raise FeatureInputError("There are no steel fabrication parts to write as DSTV NC1 files.")
