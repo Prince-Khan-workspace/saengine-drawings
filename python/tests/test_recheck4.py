@@ -76,7 +76,7 @@ def test_credits_follow_each_pack() -> None:
 
 
 def test_no_cover_credit_with_thin_cover_and_close_bars() -> None:
-    from saengine.drawings import detailing
+    from saengine.design import detailing
 
     with _using("aci318-asce7-22"):
         thin = detailing.HookDetailing(side_cover=40.0, bar_spacing=100.0)
@@ -89,8 +89,8 @@ def test_no_cover_credit_with_thin_cover_and_close_bars() -> None:
 
 
 def test_proposal_limits_column_bars_to_top_hooks_that_fit() -> None:
-    from saengine.design.proposal import _column_top_short
     from saengine.design.required import Options
+    from saengine.fem.proposal import _column_top_short
 
     column = _column(8, 32.0, size=400.0, tie=10.0)
     member = {
@@ -127,7 +127,7 @@ def test_proposal_limits_column_bars_to_top_hooks_that_fit() -> None:
 
 
 def test_no_isolator_types_no_isolation_design() -> None:
-    from saengine.fem.isolation import isolated_types
+    from saengine.structural.isolation import isolated_types
 
     column = _column(8, 16.0, size=400.0, tie=10.0)
     assert not isolated_types({column.id: column})

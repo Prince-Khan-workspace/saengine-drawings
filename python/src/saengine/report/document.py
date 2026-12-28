@@ -30,58 +30,30 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from saengine.codes import report_clauses as _c
+from saengine.library.report_blocks import (
+    Block,
+    bullets,
+    full,
+    label,
+    method,
+    note,
+    p,
+    pairs,
+    table,
+)
 from saengine.library.report_template import (
     SECTIONS,
     MemberSelection,
     ReportTemplate,
     default_report_template,
 )
-from saengine.report import clauses as _c
-
-Block = dict[str, Any]
 
 # ─────────────────────────────────────── blocks ───────────────────────────────────────
 
 
 def h(level: int, text: str) -> Block:
     return {"t": "h", "level": level, "text": text}
-
-
-def p(text: str, *, strong: str = "", size: float | None = None, muted: bool = False) -> Block:
-    block: Block = {"t": "p", "text": text}
-    if strong:
-        block["strong"] = strong
-    if size:
-        block["size"] = size
-    if muted:
-        block["muted"] = True
-    return block
-
-
-def pairs(rows: list[list[str]], width: str = "55%") -> Block:
-    return {"t": "pairs", "rows": rows, "width": width}
-
-
-def table(
-    head: list[str],
-    rows: list[list[str]],
-    columns: list[str] | None = None,
-    align: str | None = None,
-    bad: list[bool] | None = None,
-    size: float = 8.5,
-) -> Block:
-    n = len(head)
-    block: Block = {
-        "t": "table",
-        "head": head,
-        "rows": rows,
-        "columns": columns or ["auto"] * n,
-        "align": list(align or "l" * n),
-        "size": size,
-    }
-    if bad is not None:
-        block["bad"] = list(bad)
-    return block
 
 
 def checks(element: dict[str, Any], combination: str = "30%") -> Block:
@@ -95,36 +67,8 @@ def checks(element: dict[str, Any], combination: str = "30%") -> Block:
     }
 
 
-def bullets(items: list[str], size: float = 9) -> Block:
-    return {"t": "bullets", "items": [str(i) for i in items], "size": size}
-
-
-def note(text: str, strong: str = "") -> Block:
-    block: Block = {"t": "note", "text": text}
-    if strong:
-        block["strong"] = strong
-    return block
-
-
 def empty(text: str) -> Block:
     return {"t": "empty", "text": text}
-
-
-def label(text: str, tone: str | None = None) -> Block:
-    block: Block = {"t": "label", "text": text}
-    if tone:
-        block["tone"] = tone
-    return block
-
-
-def full(*blocks: Block) -> list[Block]:
-    """``blocks`` as calculations: left out of a section printed at summary detail."""
-    return [{**b, "full": True} for b in blocks]
-
-
-def method(text: str) -> Block:
-    """The small grey method statement under a table."""
-    return p(text, size=8.5, muted=True)
 
 
 # ─────────────────────────────────────── sections ───────────────────────────────────────

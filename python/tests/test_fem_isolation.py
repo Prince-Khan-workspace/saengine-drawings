@@ -1,4 +1,4 @@
-"""Seismically isolated buildings (B37, saengine.fem.isolation): the code pack's values (BNBC
+"""Seismically isolated buildings (B37, saengine.structural.isolation): the code pack's values (BNBC
 2020 Part 6 Sec 2.5.16, Table 6.2.24), the isolator curve, the displacements, forces and checks,
 and the isolators in the derived analysis model."""
 
@@ -9,12 +9,12 @@ import math
 import pytest
 
 from saengine.codes import context as code_context
-from saengine.fem import isolation as iso
 from saengine.fem.derive import derive_fem
 from saengine.library import FloorPlan, ObjectLibrary, default_floor_plan, default_material_library
 from saengine.library.bim import generate
 from saengine.library.objects import SeismicIsolator
 from saengine.library.settings import default_project_settings
+from saengine.structural import isolation as iso
 
 G = 9.80665
 

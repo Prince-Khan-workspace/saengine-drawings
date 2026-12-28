@@ -18,7 +18,7 @@ import pytest
 
 from saengine.codes import context as code_context
 from saengine.codes import registry
-from saengine.report.worksheets import calculate
+from saengine.design.worksheets import calculate
 
 STUB = "stub-d4"
 
@@ -84,7 +84,7 @@ def test_concrete_worksheets_cite_as_before() -> None:
 
 
 def test_retaining_wall_reads_the_earth_pressure_factor_from_the_pack() -> None:
-    from saengine.report.worksheets.ground_loads import earth_pressure_factor
+    from saengine.design.worksheets.ground_loads import earth_pressure_factor
 
     assert earth_pressure_factor() == 1.6
     steps = _steps(calculate("retaining-wall", {}))
@@ -106,7 +106,7 @@ def test_report_helpers_read_the_pack() -> None:
 
 
 def test_bar_detailing_cites_as_before() -> None:
-    from saengine.drawings import bbs, detailing
+    from saengine.design import bbs, detailing
 
     assert (
         detailing.bend_diameter(20).clause == "BNBC 2020 Part 6 Sec 8.1.2.2(a), Table 6.8.1, p 1066"

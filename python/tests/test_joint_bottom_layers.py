@@ -136,7 +136,7 @@ def test_the_sample_frame_bottom_bars_no_longer_cross_at_one_level(tmp_path: Pat
     assert {c["where"] for c in bottom} == {"joint C2 at L1", "joint C5 at L1"}
     assert all(c["ok"] and c["provided"] == pytest.approx(0.0) for c in crossing)
 
-    from saengine.drawings.detailing import detailing_model
+    from saengine.design.detailing import detailing_model
 
     plain = _b5_like_the_others(shutil.copytree(SAMPLE, tmp_path / "plain"))
     model = detailing_model(plain)

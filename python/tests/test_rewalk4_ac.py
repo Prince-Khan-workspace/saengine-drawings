@@ -69,8 +69,8 @@ WIZARD = {
 
 
 def test_wizard_site_point_reaches_the_soil_report(tmp_path) -> None:
+    from saengine.ground.report import parse as parse_soil
     from saengine.project.new_building import create_building
-    from saengine.soil.report import parse as parse_soil
 
     # The wizard sends the typed point as the site when there is no plot.
     create_building(WIZARD, tmp_path, site={"lat": 34.0522, "lon": -118.2437})
@@ -117,7 +117,7 @@ def test_substructure_report_reads_the_method_when_designed() -> None:
 
 def test_us_grades_and_limits_are_inch_pound() -> None:
     from saengine.codes import context as cc
-    from saengine.drawings.detailing import psi_g
+    from saengine.design.detailing import psi_g
 
     with _using("aci318-asce7-22"):
         grades = {g.id: g.fy for g in cc.table("materials").rebarGrades}
@@ -131,7 +131,7 @@ def test_us_grades_and_limits_are_inch_pound() -> None:
 
 
 def test_detailing_lengths_from_the_bar_schedule_standard() -> None:
-    from saengine.drawings.detailing import _standard_lengths
+    from saengine.design.detailing import _standard_lengths
 
     with _using("aci318-asce7-22"):
         assert _standard_lengths() == {"round": 25.4, "stockLength": 18288.0}
@@ -152,8 +152,8 @@ def test_no_lap_note_names_the_pack_bars() -> None:
 
 
 def test_column_top_anchorage_is_one_check() -> None:
+    from saengine.design import detailing
     from saengine.design import ductile_joints as dj
-    from saengine.drawings import detailing
 
     with _using("aci318-asce7-22"):
         rule, available = dj.column_top_anchorage(29.0, 413.7, 27.6, 608.0)
@@ -192,7 +192,7 @@ def test_check_problems_in_us_units() -> None:
 
 def test_uk_slab_spacing_and_terms() -> None:
     from saengine.design import slab
-    from saengine.drawings.detailing import hook_term
+    from saengine.design.detailing import hook_term
     from saengine.library.generator import _category, _term
 
     with _using("eurocodes-uk"):

@@ -1,5 +1,5 @@
 """BVBS files for rebar bending machines (alpha 9 L10): one ``BF2D`` record per bar mark of the
-bar bending schedule (:mod:`saengine.drawings.bbs`), after the BVBS guideline "Data exchange of
+bar bending schedule (:mod:`saengine.design.bbs`), after the BVBS guideline "Data exchange of
 reinforcement data" (Bundesverband Bausoftware; the record layout of version 2.0, kept in 3.x).
 
 A record is one line of blocks separated by ``@``::
@@ -63,10 +63,10 @@ def _number(value: float) -> str:
 
 
 def geometry(row: Any, shape: Any) -> str | None:
-    """The ``G`` block of a schedule row (``row``: :class:`saengine.drawings.bbs.BbsRow`) from
+    """The ``G`` block of a schedule row (``row``: :class:`saengine.design.bbs.BbsRow`) from
     its standard's ``shape`` (the pack's :class:`BarShape`), or None when the shape has no BVBS
     geometry or its dimensions do not give one."""
-    from saengine.drawings.bbs import evaluate
+    from saengine.design.bbs import evaluate
 
     steps = getattr(shape, "bvbs", None) if shape is not None else None
     if not steps:
@@ -97,7 +97,7 @@ def geometry(row: Any, shape: Any) -> str | None:
 def record(row: Any, shape: Any, header: BvbsHeader, count: int | None = None) -> str:
     """One ``BF2D`` record (without its line end) of a schedule row; ``count``: the number of
     bars (default the row's total)."""
-    from saengine.drawings.bbs import bar_mass
+    from saengine.design.bbs import bar_mass
 
     n = row.total_count if count is None else count
     length = round(float(row.cutting_length))

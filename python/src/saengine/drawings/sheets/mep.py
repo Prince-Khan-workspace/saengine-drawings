@@ -8,7 +8,7 @@ engineer kept. Nothing is sized or routed here; a riser without a diameter shows
 
 Each plan is drawn over the structure (grids, columns and walls as on the framing plans) and the
 architectural walls as outlines, so that the services read against the building. The wet rooms
-are those of :func:`saengine.mep.rooms.room_inputs` (the rooms of the architecture with the wet
+are those of :func:`saengine.services.rooms.room_inputs` (the rooms of the architecture with the wet
 flag, their kind and fixtures), never worked out again here.
 
 Sheet numbers: one prefix per discipline (``P-``, ``M-``, ``E-``, ``FP-``, ``MC-``; the office
@@ -170,7 +170,7 @@ class Item:
 @dataclass
 class MepDrawing:
     """The 07 MEP model (:class:`saengine.library.mep.MepModel`) with what the plans need from
-    elsewhere: the wet rooms (:class:`saengine.mep.rooms.RoomInputs`) and the sized diameters of
+    elsewhere: the wet rooms (:class:`saengine.services.rooms.RoomInputs`) and the sized diameters of
     the risers and stacks (by id) when the sizing gives them."""
 
     model: Any
@@ -903,7 +903,7 @@ def mep_drawing(text: str, bim: Any, arch: Any = None) -> tuple[MepDrawing | Non
     rooms = None
     if arch is not None:
         try:
-            from saengine.mep.rooms import room_inputs
+            from saengine.services.rooms import room_inputs
 
             rooms = room_inputs(arch, bim, model.plumbing)
         except Exception as error:  # noqa: BLE001 - the plans still draw without the wet rooms

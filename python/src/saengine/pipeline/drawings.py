@@ -1,8 +1,8 @@
 """The drawings of ``11 Exports/Drawings`` (structural, and architectural when there is an
 architecture): generating them and telling whether they
 are current. The glue between the project and the drawing streams:
-:func:`saengine.drawings.detailing.detailing_model` (bars, laps, marks),
-:mod:`saengine.drawings.bbs` (the bar bending schedule) and :mod:`saengine.drawings.sheets` (the
+:func:`saengine.design.detailing.detailing_model` (bars, laps, marks),
+:mod:`saengine.design.bbs` (the bar bending schedule) and :mod:`saengine.drawings.sheets` (the
 DXF sheets, the PDF set and the PNG previews).
 
 What a generation writes into ``11 Exports/Drawings``:
@@ -432,7 +432,7 @@ def _warning(message: str) -> dict[str, str]:
 
 def _reconciliation(schedule: Any, root: Path) -> list[dict[str, Any]]:
     """The schedule against the bill of quantities (``10 BOQ/boq.json``), per bar size."""
-    from saengine.drawings import bbs
+    from saengine.design import bbs
 
     text = _read(root / "10 BOQ/boq.json")
     if not text:
@@ -507,7 +507,7 @@ def generate(
                          "started": time.time()}  # fmt: skip
     # Walk 4: the project's code pack in force while the set is drawn (its notes and clauses;
     # before, the default pack's under every code).
-    from saengine.report.clauses import in_force
+    from saengine.codes.report_clauses import in_force
 
     try:
         with in_force(root), recording_tables() as read:
@@ -543,8 +543,8 @@ def _generate(
     read: set[str] | None = None,
 ) -> dict[str, Any]:
     """:func:`generate`; ``read``: the code pack tables read so far (recording_tables)."""
-    from saengine.drawings import bbs
-    from saengine.drawings.detailing import detailing_model
+    from saengine.design import bbs
+    from saengine.design.detailing import detailing_model
     from saengine.drawings.sheets import DrawingSettings, build_sheets, drawing_set, write_drawings
     from saengine.drawings.sheets import revisions as rv
     from saengine.drawings.sheets.project import NOT_FOR_CONSTRUCTION
@@ -1056,8 +1056,8 @@ def rebar_cages(project_root: str | Path, check: bool = True) -> dict[str, Any]:
     the kept design checks and required steel of the last analysis run and the bar marks of the
     last drawing set (nothing is designed again). Raises :class:`DrawingsError` when the
     project cannot be detailed."""
+    from saengine.design.detailing import detailing_model
     from saengine.drawings.cages import cage_model
-    from saengine.drawings.detailing import detailing_model
 
     root = Path(project_root)
     if not (root / "06 BIM/bim.json").exists() or not (root / "04 Objects/objects.json").exists():

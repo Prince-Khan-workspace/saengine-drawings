@@ -295,7 +295,7 @@ def nesting_data(ctx: FeatureContext, values: dict) -> dict:
 )
 def bar_bending_data(ctx: FeatureContext, values: dict) -> dict:
     """Calculate bar totals and theoretical mass from cutting lengths and bar diameters."""
-    from saengine.drawings.bbs import bar_mass
+    from saengine.design.bbs import bar_mass
 
     output = []
     for row in records(values["bars"], "bar schedule rows"):

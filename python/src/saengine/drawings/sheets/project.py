@@ -1,8 +1,8 @@
 """The drawing set of a project: its plan geometry from the building model (06 BIM), the floor
 plan's grids and the architecture (05 Floor Plan), the object types (04 Objects) and the foundations (09
 Substructure); its detailed members from the detailing model
-(:func:`saengine.drawings.detailing.detailing_model`); its bar bending schedule from
-:mod:`saengine.drawings.bbs`; its title block from the project settings (02 Project Settings)
+(:func:`saengine.design.detailing.detailing_model`); its bar bending schedule from
+:mod:`saengine.design.bbs`; its title block from the project settings (02 Project Settings)
 and the drawing settings.
 
 How it is called::
@@ -1074,8 +1074,8 @@ def stair_detail(e: dict[str, Any], t: Any, levels: dict[str, Level]) -> StairDe
 def lap_table(dias: list[float], fy: float, fc: float) -> Table:
     """Development and lap lengths per bar size (the code pack's; BNBC 2020 Part 6 Sec 8.2 in the
     default pack; by the detailing
-    rules of :mod:`saengine.drawings.detailing`)."""
-    from saengine.drawings import detailing as dt
+    rules of :mod:`saengine.design.detailing`)."""
+    from saengine.design import detailing as dt
 
     columns = [
         {"key": "dia", "title": "Bar\nØ (mm)", "width": 6, "align": "right"},
@@ -1149,7 +1149,7 @@ def drawing_set(
 ) -> DrawingSet:
     """Everything the sheets of the project at ``project_root`` draw (see the module notes).
     ``detailing``: the detailing model (run when left out); ``schedule``: the BBS table of
-    :func:`saengine.drawings.bbs.sheet_table` (made from the detailing when left out);
+    :func:`saengine.design.bbs.sheet_table` (made from the detailing when left out);
     ``title``: drawing settings over the project settings (``TitleInfo`` keys: firm, drawn,
     checked, approved, revision, revisions, date, status, ...); ``design_report``: the design
     checks (the steel connections' utilisation on their details)."""
@@ -1175,7 +1175,7 @@ def drawing_set(
     )
     substructure = None
     if texts["substructure"]:
-        from saengine.substructure.handover import authoritative_substructure
+        from saengine.project.foundation_handover import authoritative_substructure
 
         substructure = authoritative_substructure(texts["substructure"], bim)
     info: dict[str, Any] = {}
@@ -1196,7 +1196,7 @@ def drawing_set(
     if plan is None:
         data.problems.append("No floor plan: the plans are drawn without grids.")
     if detailing is None:
-        from saengine.drawings.detailing import detailing_model
+        from saengine.design.detailing import detailing_model
 
         try:
             detailing = detailing_model(root)
@@ -1211,7 +1211,7 @@ def drawing_set(
 
     units = units_from_json(data.title.units)
     if schedule is None and detailing.get("elements"):
-        from saengine.drawings import bbs
+        from saengine.design import bbs
 
         try:
             schedule = bbs.sheet_table(bbs.bar_schedule(detailing), units)
@@ -1225,7 +1225,7 @@ def drawing_set(
             title_text = csv_heading("Bar masses by size and element (kg)", units)
             data.bbs.append(Table.from_dict(totals, title_text))
         if schedule.get("shapeKey"):  # alpha 9 C14: the sketches of the standard's shapes
-            from saengine.drawings import bbs
+            from saengine.design import bbs
 
             data.bbs_shapes = [dict(s) for s in schedule["shapeKey"]]
             data.bbs_shapes_title = bbs.standard().shapeTerm
@@ -1275,8 +1275,8 @@ def drawing_set(
         data.mep, problems = mep_drawing(texts["mep"], bim, arch)
         data.problems += problems
     if any(getattr(o, "precast", None) for o in objects.objects):  # Alpha 9 L1
-        from saengine.boq.precast import piece_schedule
         from saengine.design.precast import fit_problems, pieces_of
+        from saengine.design.precast_schedule import piece_schedule
         from saengine.drawings.sheets.precast import precast_pieces
 
         try:
@@ -1302,7 +1302,7 @@ def apply_bbs_lengths(
 ) -> None:
     """The cutting length the bar bending schedule lists for each bar mark (its column
     ``cutting_length``) onto the beam bars, so that the drawing's bar data reads as the BBS.
-    ``given``: the lengths [mm] by mark (:func:`saengine.drawings.bbs.sheet_table`'s
+    ``given``: the lengths [mm] by mark (:func:`saengine.design.bbs.sheet_table`'s
     ``cuttingLengths``, whatever unit the cells show), read in place of the column."""
     if given:
         for beam in data.beams:
@@ -1454,7 +1454,7 @@ def undesigned_members(elements: list[dict[str, Any]]) -> dict[str, dict[str, in
 def _schedule_note() -> str:
     """The general note on the bar marks, by the code pack's schedule standard (the default
     pack: "... refer to the bar bending schedule; shape codes to BS 8666.")."""
-    from saengine.drawings import bbs
+    from saengine.design import bbs
 
     std = bbs.standard()
     return (
@@ -1467,7 +1467,7 @@ def _no_lap_bars() -> str:
     """R4AC-4: the bars the pack does not lap (``detailing.bars.laps.noLapDb``), as the general
     note names them: by the pack's bar names where it has them ("bars larger than #11", which
     the units leave as they are), else in mm ("36 mm bars and larger", the default pack)."""
-    from saengine.drawings.detailing import bar_rules
+    from saengine.design.detailing import bar_rules
     from saengine.units import pack_bar_names
 
     try:

@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from saengine.design.proposal import _thin_slabs
+from saengine.fem.proposal import _thin_slabs
 from saengine.library.bim import floor_plan_current, floor_plan_stamp, source_stamp
 from saengine.pipeline import drawings as d
 

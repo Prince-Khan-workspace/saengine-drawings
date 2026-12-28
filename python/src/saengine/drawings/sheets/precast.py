@@ -4,7 +4,7 @@ section (hollow-core cores, double-tee stems, the profile) and the piece's data,
 piece schedule and each mark's bar list.
 
 What is drawn comes from elsewhere: the marks and their sections from
-:mod:`saengine.design.precast`, the quantities from :mod:`saengine.boq.precast`, the bars
+:mod:`saengine.design.precast`, the quantities from :mod:`saengine.design.precast_schedule`, the bars
 from the object type's reinforcement in 04 Objects. Layers ``S-CONC`` (outlines), ``S-HATCH``,
 ``S-REBAR-MAIN`` (bars in the section), ``S-TEXT`` (inserts and marks), ``S-DIMS``.
 """
@@ -279,7 +279,7 @@ def piece_detail(d: PrecastPieceDetail) -> ViewSpec:
 
 
 def schedule_table(details: list[PrecastPieceDetail], schedule: dict[str, Any]) -> Table:
-    """The piece schedule (:func:`saengine.boq.precast.piece_schedule`) as a sheet table."""
+    """The piece schedule (:func:`saengine.design.precast_schedule.piece_schedule`) as a sheet table."""
     widths = [8, 8, 10, 6, 9, 9, 9, 9, 8, 7, 8, 9]
     columns = [
         {
@@ -295,7 +295,7 @@ def schedule_table(details: list[PrecastPieceDetail], schedule: dict[str, Any]) 
 
 def bar_table(details: list[PrecastPieceDetail]) -> Table:
     """The bars of each mark (per piece, then for all pieces of the mark)."""
-    from saengine.boq.quantities import bar_mass
+    from saengine.library.quantity_rules import bar_mass
 
     columns = [
         {"key": "piece", "title": "Piece", "width": 8, "align": "left"},

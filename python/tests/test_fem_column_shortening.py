@@ -132,7 +132,7 @@ def test_without_the_construction_sequence(tmp_path: Path) -> None:
 
 
 def test_uncovered_pack_reports_unavailable(monkeypatch) -> None:
-    from saengine.fem import concrete_time
+    from saengine.structural import concrete_time
 
     monkeypatch.setattr(concrete_time, "table", lambda: None)
     found = staged.column_shortening({}, {}, [], SimpleNamespace(exposure="indoor"))

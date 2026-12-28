@@ -14,14 +14,13 @@ from test_design import GRAVITY, reinforced
 from test_fem_derive import PLAN, SETTINGS
 
 from saengine.boq import compute_boq
-from saengine.fem.derive import derive_fem, stamp
+from saengine.fem.derive import derive_fem
 from saengine.library import default_material_library
 from saengine.library.bim import generate
 from saengine.library.settings import LoadCombination
 from saengine.pipeline import design_mode
 from saengine.report import build_report, report_data
 from saengine.report.build import (
-    DERIVATION_FILE,
     _boq,
     _Parts,
     count_pages,
@@ -30,6 +29,8 @@ from saengine.report.build import (
     project_name,
     summary_file,
 )
+from saengine.structural.derivation import DERIVATION_FILE
+from saengine.structural.model_basics import stamp
 
 #: Typst markup characters in the project's name: they must be printed, not interpreted.
 NAME = 'Bay #1 $x$ *bold* _it_ @ref <lbl> [b] \\ "q" // c'
