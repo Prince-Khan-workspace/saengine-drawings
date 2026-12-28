@@ -39,7 +39,12 @@ import numpy as np
 
 import saengine
 from saengine.codes import context as code_context
-from saengine.report import clauses as _c
+from saengine.codes import report_clauses as _c
+from saengine.structural.derivation import (
+    DERIVATION_FILE,
+    _derivation_key,
+    kept_derivation,
+)
 
 TEMPLATE = Path(__file__).parent / "templates" / "report.typ"
 #: The brand mark of the footer and the brand typeface (Saira, OFL-1.1) of the headings; both are
@@ -56,9 +61,6 @@ SUBSTRUCTURE_FILE = "09 Substructure/substructure.json"
 MODEL_FILE = "08 FEM/model.osmodel"
 RESULTS_DIR = "08 FEM/model.results"
 BOQ_FILE = "10 BOQ/boq.json"
-#: The derivation's notes and code values of the analysis model (not stored in the model), kept
-#: by whoever derived it (:func:`keep_derivation`), so the report need not derive it again.
-DERIVATION_FILE = "08 FEM/model.derivation.json"
 DEFAULT_OUTPUT = "11 Exports/report.pdf"
 #: The formats the report is written in, and where each goes by default.
 FORMATS = ("pdf", "docx")
@@ -922,7 +924,7 @@ def _basis(settings: Any, parts: _Parts, model: dict[str, Any], manifest: dict[s
         ]
         basis["site"] = _mapped_site_rows(basis["site"], values)  # C1: SDS, SD1 for Z
         # C22: the service, date and query of values looked up by the site's coordinates.
-        from saengine.gis.hazard_lookup import source_rows as _hazard_source_rows
+        from saengine.geo.hazard_lookup import source_rows as _hazard_source_rows
 
         basis["site"] += _hazard_source_rows(settings)
         basis["site"] += _construction_basis(settings, parts, pack)  # B18
@@ -1670,7 +1672,7 @@ _WALL_ON = {
 
 
 def _architecture_rows(loads: dict[str, Any]) -> list[list[str]]:
-    """The loads of the architecture (saengine.fem.architecture_loads): its walls as SD line
+    """The loads of the architecture (saengine.structural.architecture_loads): its walls as SD line
     loads where they stand (the code pack's partition rule; BNBC 2020 Part 6 Sec 2.2.5 in the
     default pack), its rooms' finishes and live loads."""
     rows: list[list[str]] = []
@@ -1731,11 +1733,6 @@ def _architecture_rows(loads: dict[str, Any]) -> list[list[str]]:
     return rows
 
 
-def _derivation_key(description: Any) -> str:
-    """What a kept derivation must match: the model's recorded sources and the version."""
-    return f"{saengine.__version__}|{description}"
-
-
 def keep_derivation(model_dir: str | Path, derivation: Any) -> None:
     """Keeps the notes and code values of ``derivation`` (:class:`saengine.fem.derive.
     Derivation`) beside the model in ``model_dir`` (``08 FEM``), for the report; a failure is
@@ -1755,21 +1752,6 @@ def keep_derivation(model_dir: str | Path, derivation: Any) -> None:
         (Path(model_dir) / Path(DERIVATION_FILE).name).write_text(text, encoding="utf-8")
     except (OSError, ValueError, TypeError, AttributeError):
         pass
-
-
-def kept_derivation(root: Path, model: dict[str, Any]) -> Any:
-    """The derivation kept for the analysis model ``model`` (:func:`keep_derivation`), or None
-    when there is none for it (another model, another version)."""
-    from types import SimpleNamespace
-
-    try:
-        data = json.loads((root / DERIVATION_FILE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    description = model.get("meta", {}).get("description")
-    if not isinstance(data, dict) or data.get("key") != _derivation_key(description):
-        return None
-    return SimpleNamespace(notes=data.get("notes") or [], summary=data.get("summary") or {})
 
 
 def _derive_again(root: Path, parts: _Parts, model: dict[str, Any] | None = None) -> Any:
@@ -2005,7 +1987,7 @@ def _nonlinear_stability(results_dir: Path) -> dict[str, Any]:
 def _connection_fe(results_dir: Path) -> list[dict[str, Any]]:
     """Alpha 9 L6: the joints' FE checks made on this run (:func:`saengine.design.
     connection_fe.load_checks`) as report rows."""
-    from saengine.design import connection_fe
+    from saengine.fem import connection_fe
 
     out = []
     for member, found in sorted(connection_fe.load_checks(results_dir).items()):
@@ -2474,7 +2456,7 @@ def _pushover(folder: Path, warnings: list[str]) -> list[dict[str, Any]]:
     model, run = folder / "pushover.osmodel", folder / "pushover.results"
     if not model.is_file() or not (run / "manifest.json").is_file():
         return []
-    from saengine.fem.display import results_stale
+    from saengine.structural.results import results_stale
 
     if results_stale(run, model):
         # W4B-11: results of an earlier pushover model (before isolators, say) are not this
@@ -2791,13 +2773,13 @@ MAX_PUSHOVER_MEMBERS = 20
 
 
 def _serviceability(model_path: Path, results_dir: Path, warnings: list[str]) -> dict[str, Any]:
-    """B9: the serviceability checks of the storey response (:mod:`saengine.fem.serviceability`
+    """B9: the serviceability checks of the storey response (:mod:`saengine.structural.serviceability`
     through :func:`saengine.fem.story_response.story_response`, one computation for the charts
     and the report) as report rows: the governing storey drift and the sway per direction under
     the service wind combination, and the overturning stability per lateral case.
     ``{"available": False, "reason"}`` when the code pack does not cover them."""
-    from saengine.fem import serviceability as sv
     from saengine.fem.story_response import story_response
+    from saengine.structural import serviceability as sv
 
     if sv.table() is None:
         return {
@@ -2888,9 +2870,9 @@ def _floor_spectra(
     model_path: Path, results_dir: Path, warnings: list[str]
 ) -> dict[str, Any] | None:
     """Alpha 9 L5: the floor response spectra of the storey response
-    (:func:`saengine.fem.floor_spectra.report_rows`); None when not asked for."""
-    from saengine.fem import floor_spectra
+    (:func:`saengine.structural.floor_spectra.report_rows`); None when not asked for."""
     from saengine.fem.story_response import story_response
+    from saengine.structural import floor_spectra
 
     try:
         found = story_response(results_dir, model_path) or {}
@@ -2916,10 +2898,10 @@ def _nonstructural(root: Path, warnings: list[str]) -> dict[str, Any] | None:
     """B15: the section on nonstructural components (:func:`saengine.design.nonstructural.
     report_section`); None when the project has none, or when it cannot be computed (a
     warning)."""
-    from saengine.design import nonstructural
+    from saengine.fem import nonstructural_report
 
     try:
-        return nonstructural.report_section(root)
+        return nonstructural_report.report_section(root)
     except Exception as e:  # noqa: BLE001 - one section must not stop the report
         warnings.append(f"Nonstructural components: not computed ({e}).")
         return None
@@ -2951,8 +2933,8 @@ def _special_structures(root: Path, warnings: list[str]) -> dict[str, Any] | Non
 
 def _isolation(model_folder: Path) -> dict[str, Any] | None:
     """B37: the isolation design beside the model (``08 FEM/isolation.json``,
-    :mod:`saengine.fem.isolation`) as report rows; None for a building without isolators."""
-    from saengine.fem import isolation as iso
+    :mod:`saengine.structural.isolation`) as report rows; None for a building without isolators."""
+    from saengine.structural import isolation as iso
 
     found = iso.load(model_folder)
     if found is None:
@@ -3041,7 +3023,7 @@ def _isolation(model_folder: Path) -> dict[str, Any] | None:
 
 def _isolation_single(found: dict[str, Any], ok: Any) -> dict[str, Any]:
     """Alpha 9 P6: the rows of a single-level isolation design
-    (:mod:`saengine.fem.isolation_single_level`), in the shape of :func:`_isolation`'s."""
+    (:mod:`saengine.structural.isolation_single_level`), in the shape of :func:`_isolation`'s."""
     cl = found.get("clauses", {})
     m, t = found["maximum"], found["total"]
     bounds = found.get("bounds", {})
@@ -3175,12 +3157,12 @@ def _dampers(model_folder: Path) -> dict[str, Any] | None:
 def _irregularity(
     model_path: Path, results_dir: Path, settings: Any, warnings: list[str]
 ) -> dict[str, Any]:
-    """B12: the building's irregularities (:func:`saengine.fem.irregularity.assessment_of`, after
+    """B12: the building's irregularities (:func:`saengine.structural.irregularity.assessment_of`, after
     the response spectrum design so its torsion rows are used) as report rows: the findings,
     the storey stiffness, weight and strength, the dynamic analysis requirement, the soft
     storeys and the diaphragm connections. ``{"available": False, "reason"}`` when the code
     pack does not cover them or the project cannot be read."""
-    from saengine.fem import irregularity as ir
+    from saengine.structural import irregularity as ir
 
     if ir.table() is None:
         return {
@@ -3255,12 +3237,12 @@ def _irregularity(
 def _seismic_design(
     model_path: Path, results_dir: Path, settings: Any, warnings: list[str]
 ) -> dict[str, Any]:
-    """The earthquake design from the response spectrum (``saengine.fem.seismic_design``): the
+    """The earthquake design from the response spectrum (``saengine.structural.seismic_design``): the
     scaling to the static base shear, the orthogonal rule, the accidental torsion, the
     combinations and the design drifts; ``{"available": False}`` when the design uses the
     static cases."""
     from saengine.design.check import ensure_seismic_design
-    from saengine.fem import seismic_design as rs
+    from saengine.structural import seismic_design as rs
 
     if settings is None or not rs.design_uses_spectrum(settings):
         return {"available": False, "static": True}
@@ -3351,7 +3333,7 @@ def _seismic_design(
         ),
         "amplification": fmt(summary.get("amplification"), 2),
         "notes": [str(n) for n in summary.get("notes", [])],
-        # B19: the linear time-history design (saengine.fem.linear_time_history).
+        # B19: the linear time-history design (saengine.structural.linear_time_history).
         "timeHistory": _time_history_report(summary.get("timeHistory")),
     }
 
@@ -3360,7 +3342,7 @@ def _time_history_report(history: dict[str, Any] | None) -> dict[str, Any] | Non
     """The time-history suites and drifts of a seismic design summary as report rows."""
     if not history or not history.get("available"):
         return None
-    from saengine.fem import linear_time_history as lth
+    from saengine.structural import linear_time_history as lth
 
     clauses = history.get("clauses") or {}
     return {
@@ -3377,7 +3359,7 @@ def _time_history_report(history: dict[str, Any] | None) -> dict[str, Any] | Non
 def _analysed_stiffness(model: dict[str, Any], parts: _Parts) -> str:
     """The section stiffness the analysis model (``.osmodel``) was built with, read from the
     model itself: "lateral" when its lateral static cases (W*, E*, R*) carry cracked
-    ``section_overrides`` (saengine.fem.second_order, crackedFor "lateral"), "all" when its
+    ``section_overrides`` (saengine.structural.second_order, crackedFor "lateral"), "all" when its
     frame sections themselves are cracked (found as saengine.design.slender.Model does,
     against the building members' profiles), else "gross"."""
     from saengine.design.slender import Model, is_lateral
@@ -3405,10 +3387,10 @@ def _analysed_stiffness(model: dict[str, Any], parts: _Parts) -> str:
 def _second_order(
     model: dict[str, Any], results_dir: Path, settings: Any, parts: _Parts
 ) -> dict[str, Any]:
-    """The cracked stiffness and the P-Delta analysis (``saengine.fem.second_order``): the
+    """The cracked stiffness and the P-Delta analysis (``saengine.structural.second_order``): the
     drift with and without P-Delta per storey and the stability coefficient θ."""
-    from saengine.fem import second_order
     from saengine.library.settings import derived
+    from saengine.structural import second_order
 
     # What the analysed model used, not what the settings say now (they may have changed
     # since the run, and the results are not re-stamped on a settings change).
@@ -3486,7 +3468,7 @@ def _drifts(
 ) -> list[list[str]]:
     from opensees_studio.services.results import StaticResults
 
-    from saengine.fem.display import _code
+    from saengine.structural.results import _code
 
     coords = {n["id"]: np.asarray(n["coords"], dtype=float) for n in model.get("nodes", [])}
     if not coords:
@@ -3513,17 +3495,17 @@ def _drifts(
     amplify = None
     allowable = None
     if settings is not None:
-        from saengine.fem.seismic_design import allowable_drift_ratio
         from saengine.library.settings import derived
+        from saengine.structural.seismic_design import allowable_drift_ratio
 
         values = derived(settings)
         if values["Cd"] and values["seismicImportance"]:
-            from saengine.fem.seismic_design import displacement_factor
+            from saengine.structural.seismic_design import displacement_factor
 
             amplify = displacement_factor(values["Cd"], values["seismicImportance"])
         try:
             # B2: the row of the drift table for the project's systems and storeys.
-            from saengine.fem.seismic_design import settings_drift_limit
+            from saengine.structural.seismic_design import settings_drift_limit
 
             allowable = settings_drift_limit(settings, storeys=max(len(levels) - 1, 0) or None)[
                 "ratio"
@@ -3714,7 +3696,8 @@ def _design(
     building: Any = None,
     scope: str = "governing",
 ) -> dict[str, Any]:
-    from saengine.pipeline.design_mode import REPORT_FILE, checks, kept, report_stamp
+    from saengine.design.kept_checks import REPORT_FILE, kept
+    from saengine.pipeline.design_mode import checks, report_stamp
 
     try:
         # Run All's design step's checks, kept beside the results while they are current
@@ -4566,8 +4549,8 @@ def _seismic_basis_extra(
     """B2 rows of the seismic design basis: the systems by direction when they differ or are
     combined (with the pack's combination clauses), the damping and its η, and the warning of
     a site class that needs a site-specific study (also in the report's warnings)."""
-    from saengine.fem.loads import damping_correction
     from saengine.library.settings import site_specific_warning, soil_flags, system_values
+    from saengine.structural.loads import damping_correction
 
     table = pack.table("seismic")
     code = pack.edition or pack.name
@@ -4622,7 +4605,7 @@ def _seismic_basis_extra(
 def _mapped_site_rows(rows: list[list[str]], values: dict[str, Any]) -> list[list[str]]:
     """C1: a pack whose seismic hazard is the site's mapped values: those values in place of
     the zone and Z rows (the category band is not a zone)."""
-    from saengine.fem.spectral_hazard import SpectralHazard, describe
+    from saengine.structural.spectral_hazard import SpectralHazard, describe
 
     hazard = values.get("Z")
     if not isinstance(hazard, SpectralHazard):
@@ -4659,10 +4642,10 @@ def _range(top: Any, bottom: Any) -> str:
 
 
 def _planning(parts: _Parts) -> dict[str, Any] | None:
-    """The plot's planning compliance (:func:`saengine.gis.planning.check`) when the soil
+    """The plot's planning compliance (:func:`saengine.geo.planning.check`) when the soil
     report's plot has a planning entry; never fails the report."""
-    from saengine.gis.planning import check
-    from saengine.soil.report import parse
+    from saengine.geo.planning import check
+    from saengine.ground.report import parse
 
     text = parts.text(SOIL_FILE)
     report = parse(text) if text else None
@@ -4677,9 +4660,9 @@ def _planning(parts: _Parts) -> dict[str, Any] | None:
 
 def _soil(parts: _Parts) -> dict[str, Any]:
     """The soil and foundations chapter: printed only when the soil report has boreholes."""
+    from saengine.ground.report import parse
     from saengine.library.settings import resolve_settings_text
     from saengine.soil import soil_report
-    from saengine.soil.report import parse
 
     text = parts.text(SOIL_FILE)
     if text is None:
@@ -5101,8 +5084,11 @@ def _check_rows(checks: list[dict[str, Any]]) -> tuple[list[list[str]], list[boo
 def _foundations(parts: _Parts) -> dict[str, Any]:
     """The foundations chapter: the design checks of 9 Substructure
     (:func:`saengine.substructure.substructure_report`)."""
+    from saengine.project.foundation_handover import (
+        authoritative_substructure,
+        needs_migration,
+    )
     from saengine.substructure import substructure_report
-    from saengine.substructure.handover import authoritative_substructure, needs_migration
 
     limits = list(FOUNDATION_LIMITS)
     text = parts.text(SUBSTRUCTURE_FILE)
@@ -5772,7 +5758,7 @@ def _worksheets(root: Path, warnings: list[str]) -> list[dict[str, Any]]:
     """The project's calculation worksheets marked to print (``[{title, blocks}]``, the
     report's "worksheets" section); never fails the report."""
     try:
-        from saengine.report.worksheets import project_worksheets
+        from saengine.design.worksheets import project_worksheets
 
         sheets, problems = project_worksheets(root)
     except Exception as error:  # noqa: BLE001 - a broken worksheet must not fail the report

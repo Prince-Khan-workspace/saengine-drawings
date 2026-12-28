@@ -294,9 +294,9 @@ def ifc_structural(ctx: FeatureContext, values: dict) -> dict:
     """Write the project's physical model and structural properties as IFC."""
     if ctx.root is None:
         raise FeatureInputError("Open a project to export IFC.")
+    from saengine.bim.ifc import export_ifc
     from saengine.library.bim import BuildingModel
     from saengine.library.defaults import default_material_library, default_object_library
-    from saengine.library.ifc import export_ifc
     from saengine.library.materials import MaterialLibrary
     from saengine.library.objects import ObjectLibrary
 

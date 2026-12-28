@@ -551,7 +551,7 @@ class StairDetail:
 
 @dataclass
 class Table:
-    """A table for a sheet, in the shape of :func:`saengine.drawings.bbs.sheet_table`:
+    """A table for a sheet, in the shape of :func:`saengine.design.bbs.sheet_table`:
     ``columns`` ``{"key", "title" (lines by "\\n"), "width" (characters), "align"}``, ``rows``
     lists of cell strings, ``groups`` ``{"first", "count"}`` row ranges not to split."""
 
@@ -674,7 +674,7 @@ class DrawingSet:
     walls: list[WallDetail] = field(default_factory=list)
     stairs: list[StairDetail] = field(default_factory=list)
     bbs: list[Table] = field(default_factory=list)  # the bar schedule, then its totals
-    # the sketches of the schedule's shape codes (saengine.drawings.bbs.shape_key; alpha 9 C14),
+    # the sketches of the schedule's shape codes (saengine.design.bbs.shape_key; alpha 9 C14),
     # drawn after the schedule when the code pack's barSchedule.shapeKey asks for them, under
     # the title bbs_shapes_title (the standard's term: "Shape codes", "Bar types")
     bbs_shapes: list[dict[str, Any]] = field(default_factory=list)
@@ -693,7 +693,7 @@ class DrawingSet:
     # sheets draw; None: no MEP sheets
     mep: Any = None
     # alpha 9 L1: the precast piece marks (saengine.drawings.sheets.precast.PrecastPieceDetail)
-    # and their schedule (saengine.boq.precast.piece_schedule): the piece shop drawings
+    # and their schedule (saengine.design.precast_schedule.piece_schedule): the piece shop drawings
     precast: list[Any] = field(default_factory=list)
     precast_schedule: dict[str, Any] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)

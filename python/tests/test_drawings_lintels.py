@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 
 from saengine.design import lintels as L
-from saengine.drawings.bbs import bar_schedule
-from saengine.drawings.detailing import detailing_model
+from saengine.design.bbs import bar_schedule
+from saengine.design.detailing import detailing_model
 from saengine.drawings.sheets import Sheet, TitleInfo
 from saengine.drawings.sheets.details import wall_detail as draw_wall
 from saengine.drawings.sheets.model import Level

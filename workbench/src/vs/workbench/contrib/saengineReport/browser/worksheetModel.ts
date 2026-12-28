@@ -8,7 +8,7 @@ import { activeDisplayUnits, IDisplayUnits, inputText, isConverted, parseQuantit
 /**
  * Calculation worksheets (`11 Exports/worksheets/<id>.json`, `saengine.library.worksheet`): a
  * kind of hand calculation and the values entered for it. The backend
- * (`saengine.report.worksheets`) makes the calculation with SAEngine's design functions; the
+ * (`saengine.design.worksheets`) makes the calculation with SAEngine's design functions; the
  * worksheets marked to print go into the design report's "Calculation worksheets" section.
  */
 

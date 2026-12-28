@@ -13,6 +13,7 @@ import math
 import pytest
 from shapely.geometry import box
 
+from saengine.bim.ifc import export_ifc
 from saengine.boq.quantities import compute_boq
 from saengine.drawings.sheets import mep as mep_sheets
 from saengine.drawings.sheets.model import Building as DrawBuilding
@@ -36,10 +37,7 @@ from saengine.hvac.report import hvac_results
 from saengine.library import default_material_library, default_object_library
 from saengine.library.architecture import Architecture
 from saengine.library.bim import BuildingModel
-from saengine.library.ifc import export_ifc
 from saengine.library.mep import MepModel
-from saengine.mep.rooms import room_inputs
-from saengine.plumbing.building import Building
 from saengine.plumbing.gas import (
     gas_results,
     medical_gas_flow,
@@ -51,6 +49,8 @@ from saengine.plumbing.gas import (
 )
 from saengine.plumbing.hot_water import heater_sizing, recirculation_loop
 from saengine.plumbing.report import plumbing_results
+from saengine.services.building import Building
+from saengine.services.rooms import room_inputs
 
 
 def _sample_bim() -> BuildingModel:

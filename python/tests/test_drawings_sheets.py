@@ -598,8 +598,8 @@ def test_plans_drawn_at_a_smaller_scale_when_too_large() -> None:
 
 @pytest.mark.skipif(not SAMPLE.is_dir(), reason="the app's sample is not in this checkout")
 def test_the_sample_project(tmp_path: Path) -> None:
-    from saengine.drawings import bbs
-    from saengine.drawings.detailing import detailing_model
+    from saengine.design import bbs
+    from saengine.design.detailing import detailing_model
 
     root = tmp_path / "Sample Frame"
     shutil.copytree(SAMPLE, root)
@@ -676,7 +676,7 @@ def test_views_stay_inside_the_drawing_area(size: str) -> None:
 
 
 def _bbs_like_table(rows: int = 40) -> Table:
-    """A table with the 16 columns of the bar bending schedule (as saengine.drawings.bbs
+    """A table with the 16 columns of the bar bending schedule (as saengine.design.bbs
     writes them) and long remarks."""
     spec = [
         ("member", "Member", "left", 8),

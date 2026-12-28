@@ -317,8 +317,8 @@ def _shop_record(root: Path) -> dict[str, Any] | None:
 
 def export_bvbs(project_root: str | Path) -> dict[str, Any]:
     """The BVBS records of the bar schedule's bar marks into ``11 Exports/bvbs``."""
-    from saengine.drawings import bbs
-    from saengine.drawings.detailing import detailing_model
+    from saengine.design import bbs
+    from saengine.design.detailing import detailing_model
     from saengine.fabrication.bvbs import FILE_EXTENSION, BvbsHeader, records, write_bvbs
     from saengine.pipeline.drawings import kept_detailing_inputs
 

@@ -12,7 +12,7 @@ import json
 import pytest
 
 from saengine.codes import context as code_context
-from saengine.gis import planning
+from saengine.geo import planning
 from saengine.library.report_template import ReportSection, ReportTemplate
 from saengine.library.soil import Site
 from saengine.report.document import report_document

@@ -1,7 +1,7 @@
 """Re-walk 1 (8-storey frame after walkthrough 3's fixes): the fixes of fix track rewalk1.
 
 - Stop Waiting cancels the proposal in the engine (R1-1): ``saengine/cancelJobs`` and the
-  cooperative check of :mod:`saengine.rpc.jobs`;
+  cooperative check of :mod:`saengine.jobs`;
 - the design summary records the stamps of the files its checks read, so the part list calls the
   design and the report stale exactly when Run All checks again (R1-2), a ramp override leaving
   them current when the design read no accessibility table;
@@ -24,7 +24,7 @@ import pytest
 
 
 def test_a_cancelled_job_stops_at_its_next_check_and_answers_an_error() -> None:
-    from saengine.rpc import jobs
+    from saengine import jobs
 
     job, token = jobs.start("design/proposal")
     other, other_token = jobs.start("design/report")

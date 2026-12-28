@@ -238,7 +238,7 @@ SHAPE_CELL = (62.0, 44.0)  # paper mm of one shape in the shape key
 def shape_key_specs(
     shapes: Sequence[dict], max_height: float, max_width: float, title: str = "Shape codes"
 ) -> list[ViewSpec]:
-    """The sketches of the schedule's shape codes (:func:`saengine.drawings.bbs.shape_key`:
+    """The sketches of the schedule's shape codes (:func:`saengine.design.bbs.shape_key`:
     ``{"code", "name", "formula", "sketch": {"paths", "labels"}}``), in cells of
     :data:`SHAPE_CELL`, as views no wider than ``max_width`` and no taller than ``max_height``
     (paper mm): each cell the code and its name, the bar with its dimension letters, and the

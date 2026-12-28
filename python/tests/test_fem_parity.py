@@ -13,12 +13,13 @@ import numpy as np
 import pytest
 
 from saengine.fem import derive as fem_derive
-from saengine.fem.derive import G, column_vecxz, derive_fem, local_axes, quarter_turns
-from saengine.fem.end_zones import face_section_forces, section_at, support_reach
+from saengine.fem.derive import G, column_vecxz, derive_fem
 from saengine.library import FloorPlan, ObjectLibrary, default_floor_plan, default_material_library
 from saengine.library.bim import generate
 from saengine.library.objects import RectangleProfile
 from saengine.library.settings import default_project_settings, partition_case
+from saengine.structural.end_zones import face_section_forces, section_at, support_reach
+from saengine.structural.model_basics import local_axes, quarter_turns
 
 OBJECTS = ObjectLibrary.model_validate(
     {
@@ -122,7 +123,7 @@ def derivation(walls: bool = False, **analysis: object):
 
 
 def run(project: dict, folder: Path, ids: list[int]) -> Path:
-    from saengine.fem.seismic_design import _run
+    from saengine.structural.seismic_design import _run
 
     return _run(project, folder, ids)
 
@@ -330,7 +331,7 @@ def test_eccentric_cases_add_the_torsion_f_times_e(diaphragm: str) -> None:
 def test_period_from_the_modal_analysis_is_capped_at_1_4_ta(monkeypatch) -> None:
     """Sec 2.5.7.2 (a): the analysis period, not more than 1.4 Ta (and not below Ta, as a
     commercial analysis program takes it); the static forces follow."""
-    import saengine.fem.seismic_design as sd
+    import saengine.structural.seismic_design as sd
 
     plain = derivation()
     ta = plain.summary["period_s"]
@@ -348,7 +349,7 @@ def test_period_from_the_modal_analysis_is_capped_at_1_4_ta(monkeypatch) -> None
         assert d.summary["periodMethod"] == "analysis"
         assert d.summary["periodCap_s"] == pytest.approx(1.4 * ta)
         assert seismic["EX"]["period_s"] == pytest.approx(expected)
-        from saengine.fem import loads as fl
+        from saengine.structural import loads as fl
 
         values = fem_derive.derived(settings())
         sa = fl.design_acceleration(
@@ -366,7 +367,7 @@ def test_period_from_the_modal_analysis_is_capped_at_1_4_ta(monkeypatch) -> None
 
 
 def test_fundamental_periods_of_the_bay(tmp_path: Path) -> None:
-    from saengine.fem.seismic_design import fundamental_periods
+    from saengine.structural.seismic_design import fundamental_periods
 
     d = derivation()
     periods = fundamental_periods(d.project, tmp_path)
@@ -551,7 +552,7 @@ def test_derived_end_offsets_and_their_loads() -> None:
 def test_face_forces_of_an_analysed_bay(tmp_path: Path) -> None:
     """The face forces file of an analysed model: per static case and element the forces at the
     faces; a beam's face moment is smaller than its joint moment."""
-    from saengine.fem.end_zones import FACES_FILE, write_face_forces
+    from saengine.structural.end_zones import FACES_FILE, write_face_forces
 
     d = derivation(endOffsets=True)
     folder = tmp_path / "08 FEM"
@@ -560,7 +561,7 @@ def test_face_forces_of_an_analysed_bay(tmp_path: Path) -> None:
     model.write_text(json.dumps(d.project), encoding="utf-8")
     (folder / FACES_FILE).write_text(json.dumps(d.faces), encoding="utf-8")
     ids = [a["id"] for a in d.project["analyses"] if a["name"].split(":")[0] in ("D", "SD")]
-    from saengine.fem.seismic_design import _run
+    from saengine.structural.seismic_design import _run
 
     out = _run(d.project, folder / "run", ids)
     path = write_face_forces(model, out)
@@ -786,7 +787,7 @@ def test_modal_forces_reproduce_the_modes_with_floor_inertia(
     every node, rotations of the floors included: K·φ = ω²·M·φ."""
     from opensees_studio.services.result_store import load_manifest, load_results
 
-    from saengine.fem.seismic_design import _run, modal_force_model
+    from saengine.structural.seismic_design import _run, modal_force_model
 
     d = derivation(walls=True, massLumping="storyLevels", meshSize=400)
     _, modal = _modal_run(d.project, monkeypatch, condensed=condensed)

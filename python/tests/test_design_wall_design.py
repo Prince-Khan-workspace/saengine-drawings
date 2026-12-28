@@ -19,11 +19,11 @@ from saengine.design import stairs as S
 from saengine.design import wall_design
 from saengine.design import walls as W
 from saengine.design.required import _row, stair_rows
-from saengine.fem.combinations import DesignCombination
 from saengine.library import ObjectLibrary, default_material_library
 from saengine.library.bim import BuildingModel
 from saengine.library.objects import Staircase, Wall
 from saengine.library.settings import ProjectSettings, derived
+from saengine.structural.combinations import DesignCombination
 
 EQ = "1.2D + 1.0L + 1.0EX"
 GRAVITY = "1.4D"
@@ -668,9 +668,10 @@ def test_boq_and_schedule_measure_the_coupling_beam_diagonals_and_hoops() -> Non
     measured over every opening with a pier on each side and the wall above it: the estimate
     (2 groups x count x the corner-to-corner length + 2 x 1.25 x 40 db) and the bar bending
     schedule's G (diagonals), J (hoops) and Y (crossties) bars."""
-    from saengine.boq.quantities import bill_of_quantities, wall_spandrels
-    from saengine.drawings.detailing import detailing_model
+    from saengine.boq.quantities import bill_of_quantities
+    from saengine.design.detailing import detailing_model
     from saengine.library.bim import WallOpening
+    from saengine.library.quantity_rules import wall_spandrels
 
     door = WallOpening.model_validate(
         {"id": "D1", "host": "W1", "offset": 2000, "width": 1000, "sill": 0, "height": 2100}
@@ -728,9 +729,10 @@ def test_wall_piers_designed_proposed_and_measured(monkeypatch) -> None:
     Reinforcement proposes their hoops (pierHoop), and applied every pier row passes; the bill
     and the bar bending schedule measure the hoops (Q) over each wall pier's clear height and
     300 mm above and below."""
-    from saengine.boq.quantities import bill_of_quantities, wall_pier_parts
+    from saengine.boq.quantities import bill_of_quantities
     from saengine.design import wall_forces
-    from saengine.drawings.detailing import detailing_model
+    from saengine.design.detailing import detailing_model
+    from saengine.library.quantity_rules import wall_pier_parts
 
     found = {
         **FOUND,

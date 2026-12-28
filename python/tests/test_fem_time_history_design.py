@@ -19,9 +19,9 @@ import numpy as np
 import pytest
 
 from saengine.codes import tables
-from saengine.fem import linear_time_history as lth
-from saengine.fem import records as rec
 from saengine.library.settings import TimeHistory, default_project_settings
+from saengine.structural import linear_time_history as lth
+from saengine.structural import records as rec
 
 DT = 0.01
 
@@ -202,10 +202,10 @@ def test_shell_parts_scale_the_spectrum_by_the_base_shear_ratio() -> None:
 def bay(tmp_path_factory: pytest.TempPathFactory):
     from test_fem_derive import OBJECTS, PLAN, SETTINGS
 
-    from saengine.fem import seismic_design as sd
     from saengine.fem.derive import derive_fem
     from saengine.library import default_material_library
     from saengine.library.bim import generate
+    from saengine.structural import seismic_design as sd
 
     root = tmp_path_factory.mktemp("th-bay")
     histories = []
@@ -253,8 +253,8 @@ def test_bay_records_are_scaled_to_the_code_spectrum(bay) -> None:
 
 
 def test_bay_time_history_design(bay) -> None:
-    from saengine.fem import seismic_design as sd
-    from saengine.fem.display import _elements
+    from saengine.structural import seismic_design as sd
+    from saengine.structural.results import _elements
 
     d, _, out, _, summary = bay
     history = summary["timeHistory"]

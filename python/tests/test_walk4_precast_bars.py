@@ -9,8 +9,8 @@ import json
 
 import pytest
 
+from saengine.design import bbs
 from saengine.design import precast as pc
-from saengine.drawings import bbs
 from saengine.library import ObjectLibrary
 from tests.test_drawings_detailing import _element, _frame, _model, _objects
 

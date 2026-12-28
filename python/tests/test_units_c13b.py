@@ -6,8 +6,8 @@ from __future__ import annotations
 import math
 
 from saengine import units as u
-from saengine.report.worksheets import calculate, displayed, worksheet_blocks
-from saengine.report.worksheets.core import si_only, symbol_of, with_values
+from saengine.design.worksheets import calculate, displayed, worksheet_blocks
+from saengine.design.worksheets.core import si_only, symbol_of, with_values
 
 US = u.Units("USCustomary", bar_names={"10": "#3", "16": "#5", "20": "#6"})
 FEET = u.Units("USCustomary", {"dimension": "ft"})

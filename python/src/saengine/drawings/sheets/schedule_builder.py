@@ -71,7 +71,7 @@ class ScheduleResult:
         return [sheet.view(spec, *sheet.area[:2]) for spec in specs]
 
     def write_xlsx(self, path: str | Path) -> dict[str, Any]:
-        from saengine.fem.table_export import write_xlsx
+        from saengine.structural.table_export import write_xlsx
 
         return write_xlsx(
             path,
