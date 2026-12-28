@@ -17,6 +17,7 @@ from saengine.features import (
     checkbox,
     feature,
     number,
+    part_files,
     result,
     table,
     text,
@@ -876,7 +877,8 @@ def orphan_repair(ctx: FeatureContext, values: dict) -> dict:
             shutil.copy2(source, backup)
         for element in bim.get("elements", []):
             element["type"] = mapping.get(str(element.get("type", "")), element.get("type"))
-        source.write_text(json.dumps(bim, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        text = json.dumps(bim, indent=2, ensure_ascii=False) + "\n"
+        part_files.write(ctx.root, {"06 BIM/bim.json": text})
     return result(
         summary={
             "referenceCountRepaired": len(edits),

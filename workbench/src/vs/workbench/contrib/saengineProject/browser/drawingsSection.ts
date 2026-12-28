@@ -20,7 +20,7 @@ import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IDialogService, IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { IFileService } from '../../../../platform/files/common/files.js';
+import { IFileContent, IFileService } from '../../../../platform/files/common/files.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
@@ -264,7 +264,7 @@ export class DrawingsSection extends Disposable {
 	}
 
 	/** The project settings as saved (the open edits saved first), or undefined after a message. */
-	private async savedSettings(root: URI): Promise<unknown | undefined> {
+	private async savedSettings(root: URI): Promise<{ readonly value: unknown; readonly from?: IFileContent } | undefined> {
 		const unsaved = await saveProjectEdits(this.workingCopyService, root);
 		if (unsaved.length) {
 			this.notificationService.warn(localize('drawings.standardUnsaved', "Save Project Settings first: the office standard is read from the saved file."));
@@ -275,9 +275,10 @@ export class DrawingsSection extends Disposable {
 			return undefined;
 		}
 		try {
-			return parse((await this.fileService.readFile(file)).value.toString());
+			const from = await this.fileService.readFile(file);
+			return { value: parse(from.value.toString()), from };
 		} catch {
-			return {};
+			return { value: {} };
 		}
 	}
 
@@ -300,7 +301,7 @@ export class DrawingsSection extends Disposable {
 			return;
 		}
 		try {
-			await this.fileService.writeFile(target, VSBuffer.fromString(officeStandardFile(settings)));
+			await this.fileService.writeFile(target, VSBuffer.fromString(officeStandardFile(settings.value)));
 		} catch (error) {
 			this.notificationService.error(localize('drawings.saveStandardFailed', "The office standard could not be saved: {0}", toErrorMessage(error)));
 		}
@@ -334,13 +335,13 @@ export class DrawingsSection extends Disposable {
 		if (settings === undefined) {
 			return;
 		}
-		const updated = withOfficeStandard(settings, standard);
+		const updated = withOfficeStandard(settings.value, standard);
 		if (!updated) {
 			this.notificationService.error(localize('drawings.notStandard', "That file is not an office drafting standard."));
 			return;
 		}
 		try {
-			await this.fileService.writeFile(file, VSBuffer.fromString(JSON.stringify(updated, undefined, '\t') + '\n'));
+			await this.fileService.writeFile(file, VSBuffer.fromString(JSON.stringify(updated, undefined, '\t') + '\n'), settings.from && { mtime: settings.from.mtime, etag: settings.from.etag });
 		} catch (error) {
 			this.notificationService.error(localize('drawings.loadStandardFailed', "The office standard could not be read: {0}", toErrorMessage(error)));
 			return;
