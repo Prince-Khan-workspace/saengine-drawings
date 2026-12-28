@@ -614,8 +614,8 @@ class _Parts:
         without the project's details and title block (``settings_stamp``, or the whole file's
         stamp of an older model), of what the model takes from the MEP file (``mep_stamp``),
         of the file's text otherwise, as the workbench's ``femSourceCurrent`` does."""
-        from saengine.fem.derive import mep_stamp
         from saengine.pipeline.status import fem_source_changed
+        from saengine.project.stamps import mep_stamp
 
         text = self.text(relative)
         if key == "mep":
@@ -630,7 +630,7 @@ class _Parts:
         ``boqSourceStamp`` do); for the materials of a bill that records ``material_ids``, the
         stamp of those entries; else the stamp of the file's text."""
         if key == "materials" and material_ids is not None:
-            from saengine.boq.quantities import materials_stamp
+            from saengine.project.stamps import materials_stamp
 
             text = self.text(relative)
             return materials_stamp(text, set(material_ids)) if text is not None else None
@@ -1184,7 +1184,7 @@ def _model_summary(
     summary: dict[str, Any] = {"rows": rows, "notes": [], "derived": []}
 
     # Is the model current, and are the results the model's?
-    from saengine.fem.derive import code_tables_of
+    from saengine.project.stamps import code_tables_of
 
     recorded = _recorded_sources(model)
     changed = [

@@ -62,8 +62,8 @@ from pathlib import Path
 from typing import Any
 
 from saengine.codes.registry import recording_tables
-from saengine.fem.derive import code_settings_stamp
 from saengine.library.bim import floor_plan_stamp, source_stamp
+from saengine.project.stamps import code_settings_stamp
 
 SCHEMA_ID = "saengine.drawings/1"
 FOLDER = "11 Exports/Drawings"
