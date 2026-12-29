@@ -20,6 +20,7 @@ import { INotificationService, Severity } from '../../../../platform/notificatio
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
+import { mayChange, programOfPart, thisProgram } from '../../../../platform/saengine/common/program.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { EditorExtensions } from '../../../common/editor.js';
@@ -257,6 +258,10 @@ registerAction2(class extends Action2 {
 		const textModelService = accessor.get(ITextModelService);
 		const textFileService = accessor.get(ITextFileService);
 		if (!project || !settings?.mainFile || !args?.template) {
+			return;
+		}
+		if (!mayChange(thisProgram, settings.id, ['report.template'])) {
+			notificationService.info(localize('report.templateElsewhere', "Which template the project prints is a project setting. Open the project in {0} and choose \"{1}\" under Project Settings → Design report → Template.", programOfPart(settings.id)?.name ?? 'SAEngine', args.template));
 			return;
 		}
 		const resource = joinPath(project.root, settings.folder, settings.mainFile);

@@ -41,8 +41,7 @@ import saengine
 from saengine.codes import context as code_context
 from saengine.codes import report_clauses as _c
 from saengine.structural.derivation import (
-    DERIVATION_FILE,
-    _derivation_key,
+    keep_derivation,
     kept_derivation,
 )
 
@@ -1731,27 +1730,6 @@ def _architecture_rows(loads: dict[str, Any]) -> list[list[str]]:
             ]
         )
     return rows
-
-
-def keep_derivation(model_dir: str | Path, derivation: Any) -> None:
-    """Keeps the notes and code values of ``derivation`` (:class:`saengine.fem.derive.
-    Derivation`) beside the model in ``model_dir`` (``08 FEM``), for the report; a failure is
-    ignored (the report then derives the model again)."""
-    try:
-        description = derivation.project.get("meta", {}).get("description")
-        text = json.dumps(
-            {
-                "key": _derivation_key(description),
-                "notes": list(derivation.notes),
-                "summary": derivation.summary,
-            },
-            ensure_ascii=False,
-            allow_nan=False,
-            default=str,
-        )
-        (Path(model_dir) / Path(DERIVATION_FILE).name).write_text(text, encoding="utf-8")
-    except (OSError, ValueError, TypeError, AttributeError):
-        pass
 
 
 def _derive_again(root: Path, parts: _Parts, model: dict[str, Any] | None = None) -> Any:
@@ -4660,9 +4638,8 @@ def _planning(parts: _Parts) -> dict[str, Any] | None:
 
 def _soil(parts: _Parts) -> dict[str, Any]:
     """The soil and foundations chapter: printed only when the soil report has boreholes."""
-    from saengine.ground.report import parse
+    from saengine.ground.report import parse, soil_report
     from saengine.library.settings import resolve_settings_text
-    from saengine.soil import soil_report
 
     text = parts.text(SOIL_FILE)
     if text is None:

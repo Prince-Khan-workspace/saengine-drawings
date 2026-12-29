@@ -29,6 +29,7 @@ from saengine.features.exports_common import (
     write_export_bytes,
     write_export_json,
 )
+from saengine.project import ownership
 
 
 @feature(
@@ -871,6 +872,7 @@ def orphan_repair(ctx: FeatureContext, values: dict) -> dict:
                 )
             edits.append({"element": element.get("id"), "oldType": old, "newType": new})
     if edits and not values["dryRun"]:
+        ownership.require("bim", "06 BIM/bim.json")
         source = require_source(ctx, "06 BIM/bim.json")
         backup = source.with_suffix(".json.pre-orphan-repair.bak")
         if not backup.exists():

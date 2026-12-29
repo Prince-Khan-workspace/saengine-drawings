@@ -342,7 +342,7 @@ def test_formatting() -> None:
 
 
 def test_soil_and_foundations_chapter(project: Path, tmp_path: Path) -> None:
-    from test_soil_wiring import soil_text
+    from soil_samples import soil_text
 
     copy = tmp_path / "soil"
     shutil.copytree(project, copy)

@@ -5772,10 +5772,10 @@ def user_keynote(ctx: FeatureContext, values: dict) -> dict:
     if key in saved:
         raise FeatureInputError("That project keynote code already exists.")
     saved[key] = values["text"].strip()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     state = _drawing_state(ctx)
     _sheet(state, values["sheet"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     state["annotations"].append(
         {
             "kind": "userKeynote",

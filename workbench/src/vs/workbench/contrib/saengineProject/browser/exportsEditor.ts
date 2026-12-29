@@ -26,6 +26,7 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
+import { ownsPart, programOfPart, thisProgram } from '../../../../platform/saengine/common/program.js';
 import { ISaengineJobsService } from '../../../services/saengineProject/common/saengineJobs.js';
 import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
@@ -595,7 +596,8 @@ export class ExportsEditor extends EditorPane {
 			blocked: emptyModel ?? (bim ? blockedBy('bim', localize('exports.e2kBlocked', "Build the building model ({0}) first.", partName(bim))) : undefined),
 			runningLabel: localize('exports.e2kRunning', "Exporting to ETABS..."),
 		});
-		kinds.push({
+		// The link is 3D BIM's.
+		const revitLink: IExportKind = {
 			kind: 'revit', icon: Codicon.sync,
 			title: localize('exports.revit', "Revit link"),
 			description: localize('exports.revitDescription', "The analytical model and the designed bars as an exchange file for the SAEngine Revit add-in. Changes made in Revit come back through Import Changes, with a preview."),
@@ -605,7 +607,10 @@ export class ExportsEditor extends EditorPane {
 			command: REVIT_EXPORT_COMMAND,
 			blocked: emptyModel ?? (bim ? blockedBy('bim', localize('exports.revitBlocked', "Build the building model ({0}) first.", partName(bim))) : undefined),
 			runningLabel: localize('exports.revitRunning', "Exporting for Revit..."),
-		});
+		};
+		if (!thisProgram || RevitLinkFlows.available()) {
+			kinds.push(revitLink);
+		}
 		// Alpha 9 L12: the analysis model for other programs (the e2k's siblings), and the steelwork
 		// for detailing programs (SDNF: steel only).
 		const exchangeBlocked = emptyModel ?? (bim ? blockedBy('bim', localize('exports.exchangeBlocked', "Build the building model ({0}) first.", partName(bim))) : undefined);
@@ -765,7 +770,7 @@ export class ExportsEditor extends EditorPane {
 		this.revealFolderAction.enabled = !!kinds;
 		this.archiveAction.enabled = !!kinds && !!CommandsRegistry.getCommand(ARCHIVE_EXPORT_COMMAND);
 		this.openArchiveAction.enabled = !!CommandsRegistry.getCommand(ARCHIVE_IMPORT_COMMAND);
-		const secondary: IAction[] = [this.printAction, ...(CommandsRegistry.getCommand(CONFIGURE_REPORT_COMMAND) ? [this.configureReportAction] : []), this.ifcAction, ...(has('dxf') ? [this.dxfAction] : []), this.e2kAction, this.revitAction, this.revitImportAction, this.drawingsAction, this.csvAction, this.xlsxAction, this.shopAction, this.ncAction, this.bvbsAction, new Separator(), this.archiveAction, this.openArchiveAction, new Separator(), this.refreshAction];
+		const secondary: IAction[] = [this.printAction, ...(CommandsRegistry.getCommand(CONFIGURE_REPORT_COMMAND) ? [this.configureReportAction] : []), this.ifcAction, ...(has('dxf') ? [this.dxfAction] : []), this.e2kAction, ...(!thisProgram || RevitLinkFlows.available() ? [this.revitAction, this.revitImportAction] : []), this.drawingsAction, this.csvAction, this.xlsxAction, this.shopAction, this.ncAction, this.bvbsAction, new Separator(), this.archiveAction, this.openArchiveAction, new Separator(), this.refreshAction];
 		const key = secondary.map(a => a.id).join();
 		if (key !== this.actionsKey) {
 			this.actionsKey = key;
@@ -960,7 +965,9 @@ export class ExportsEditor extends EditorPane {
 			const part = kind.fallbackPart ? partById(kind.fallbackPart) : undefined;
 			if (part?.mainFile) {
 				await this.editorService.openEditor({ resource: joinPath(project.root, part.folder, part.mainFile), options: { pinned: true } });
-				this.notificationService.info(localize('exports.useEditorMore', "{0}: choose \"{1}\" from this editor's More Actions (...) menu.", partName(part), kind.fallbackLabel ?? kind.makeLabel));
+				this.notificationService.info(!ownsPart(thisProgram, part.id)
+					? localize('exports.madeInProgram', "{0}: made in {1}. Open the project there and choose \"{2}\"; the files then show here.", kind.title, programOfPart(part.id)?.name ?? 'SAEngine', kind.fallbackLabel ?? kind.makeLabel)
+					: localize('exports.useEditorMore', "{0}: choose \"{1}\" from this editor's More Actions (...) menu.", partName(part), kind.fallbackLabel ?? kind.makeLabel));
 			}
 		} catch (error) {
 			this.notificationService.error(localize('exports.failed', "{0} failed: {1}", kind.makeLabel, toErrorMessage(error)));
